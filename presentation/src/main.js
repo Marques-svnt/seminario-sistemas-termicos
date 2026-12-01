@@ -23,6 +23,7 @@ import {
 import { initCycleToggle } from './widgets/CycleToggle.js';
 import { initCopCalculator } from './widgets/CopCalculator.js';
 import { initValidationCharts } from './widgets/ValidationCharts.js';
+import { initEffects } from './effects.js';
 
 /**
  * Render all KaTeX expressions marked with [data-katex] synchronously.
@@ -95,6 +96,7 @@ async function bootstrap() {
   });
 
   await deck.initialize();
+  initEffects(deck);
 
   // Trigger window resize on slide change so Chart.js canvases inside hidden slides snap cleanly
   deck.on('slidechanged', () => {
