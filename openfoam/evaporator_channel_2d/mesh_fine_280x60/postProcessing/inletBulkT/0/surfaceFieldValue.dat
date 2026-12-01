@@ -1,0 +1,8 @@
+# Region type : patch inlet
+# Faces         : 60
+# Area          : 4.00000000e-05
+# Scale factor  : 1.00000000e+00
+# Weight field  : phi
+# Time          	weightedAverage(T)
+500             	2.98150000e+02
+775             	2.98150000e+02

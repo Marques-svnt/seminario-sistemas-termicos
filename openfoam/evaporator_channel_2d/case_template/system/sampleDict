@@ -1,0 +1,55 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2512                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      sampleDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+type            sets;
+libs            (sampling);
+
+interpolationScheme cellPoint;
+setFormat       raw;
+
+sets
+(
+    outletProfile
+    {
+        type        uniform;
+        axis        y;
+        start       (0.34995 0.00001 0.005);
+        end         (0.34995 0.00399 0.005);
+        nPoints     121;
+    }
+
+    bottomWallAxial
+    {
+        type        uniform;
+        axis        x;
+        start       (0.0005 0.000001 0.005);
+        end         (0.3495 0.000001 0.005);
+        nPoints     141;
+    }
+
+    centerlineAxial
+    {
+        type        uniform;
+        axis        x;
+        start       (0.0005 0.002 0.005);
+        end         (0.3495 0.002 0.005);
+        nPoints     141;
+    }
+);
+
+fields          (T U p_rgh);
+
+// ************************************************************************* //

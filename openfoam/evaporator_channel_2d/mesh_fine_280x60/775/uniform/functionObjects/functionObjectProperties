@@ -1,0 +1,82 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    arch        "LSB;label=32;scalar=64";
+    class       dictionary;
+    location    "775/uniform/functionObjects";
+    object      functionObjectProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+cdf7e925f5746741c316f5fbcf39ad0dfca90775
+{
+    wallHeatFlux
+    {
+        scalar
+        {
+            min(bottomWall) -301.9619047619048;
+            max(bottomWall) -301.9619047619048;
+            int(bottomWall) -1.056866666666666;
+        }
+    }
+    inletBulkT
+    {
+        scalar
+        {
+            weightedAverage(inlet,T) 298.1499999999999;
+        }
+    }
+    outletBulkT
+    {
+        scalar
+        {
+            weightedAverage(outlet,T) 286.0347228296827;
+        }
+    }
+    inletMassFlow
+    {
+        scalar
+        {
+            sum(inlet,phi)  -8.668800000000001e-05;
+        }
+    }
+    outletMassFlow
+    {
+        scalar
+        {
+            sum(outlet,phi) 8.668800009751655e-05;
+        }
+    }
+    inletPressure
+    {
+        scalar
+        {
+            areaAverage(inlet,p_rgh) 101334.9161527317;
+        }
+    }
+    outletPressure
+    {
+        scalar
+        {
+            areaAverage(outlet,p_rgh) 101325;
+        }
+    }
+    bottomWallMinT
+    {
+        scalar
+        {
+            min(bottomWall,T) 268.7164612058622;
+        }
+    }
+}
+
+
+// ************************************************************************* //

@@ -1,0 +1,25 @@
+# Python virtual environment & caches
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+
+# Node / Vite presentation build & dependencies (rebuilt in CI for GitHub Pages)
+presentation/node_modules/
+presentation/dist/
+
+# OpenFOAM large VTK exports (regenerated via Allrun)
+openfoam/**/VTK/
+
+# OS / Editor artifacts
+.DS_Store
+Thumbs.db
+
+# Internal agent state and study-only notebook PDFs
+.agents/
+*_Caderno_*.pdf
+

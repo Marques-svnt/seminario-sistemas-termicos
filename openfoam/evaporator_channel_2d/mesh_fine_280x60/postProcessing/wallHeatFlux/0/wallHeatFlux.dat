@@ -1,0 +1,4 @@
+# Wall heat-flux
+# Time          	patch           	min             	max             	integral        
+500             	bottomWall	-3.01961905e+02	-3.01961905e+02	-1.05686667e+00
+775             	bottomWall	-3.01961905e+02	-3.01961905e+02	-1.05686667e+00

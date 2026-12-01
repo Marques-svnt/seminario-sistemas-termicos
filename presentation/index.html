@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seminário — Ciclo de Refrigeração, Bomba de Calor e OpenFOAM 2D</title>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- SLIDE 1: CAPA (Dark #0F172A Reserved Exclusively Here) -->
+      <section id="slide-01" class="slide-cover">
+        <div class="cover-eyebrow">
+          <span>Sistemas Térmicos de Potência</span>
+          <span>·</span>
+          <span>02/12/2026</span>
+        </div>
+
+        <div class="cover-hero">
+          <div>
+            <h1 class="cover-title">Ciclo de Refrigeração e Bomba de Calor</h1>
+            <p class="cover-subtitle">Fundamentos, Análise 0D (R-134a) e Validação Cruzada OpenFOAM 2D</p>
+          </div>
+          <div style="display:flex;justify-content:center;">
+            <svg viewBox="0 0 240 220" width="220" height="202" aria-label="Diagrama esquemático do ciclo">
+              <defs>
+                <marker id="arr-sky" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L8,5 L0,9 z" fill="#38BDF8" />
+                </marker>
+                <marker id="arr-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L8,5 L0,9 z" fill="#FB923C" />
+                </marker>
+                <marker id="arr-ind" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L8,5 L0,9 z" fill="#818CF8" />
+                </marker>
+              </defs>
+              <rect x="40" y="14" width="160" height="32" rx="8" fill="rgba(234,88,12,0.2)" stroke="#FB923C" stroke-width="1.5" />
+              <text x="120" y="34" text-anchor="middle" fill="#FED7AA" font-size="12" font-weight="700" font-family="Plus Jakarta Sans">Condensador · Q̇H</text>
+              <rect x="40" y="174" width="160" height="32" rx="8" fill="rgba(2,132,199,0.22)" stroke="#38BDF8" stroke-width="1.5" />
+              <text x="120" y="194" text-anchor="middle" fill="#BAE6FD" font-size="12" font-weight="700" font-family="Plus Jakarta Sans">Evaporador · Q̇L</text>
+              <circle cx="192" cy="110" r="24" fill="rgba(79,70,229,0.28)" stroke="#818CF8" stroke-width="2" />
+              <text x="192" y="107" text-anchor="middle" fill="#E0E7FF" font-size="10.5" font-weight="700">Comp.</text>
+              <text x="192" y="121" text-anchor="middle" fill="#A5B4FC" font-size="10.5" font-weight="700">Ẇ</text>
+              <polygon points="48,94 34,126 62,126" fill="rgba(148,163,184,0.2)" stroke="#CBD5E1" stroke-width="1.5" />
+              <text x="48" y="141" text-anchor="middle" fill="#CBD5E1" font-size="10" font-weight="700">Válvula</text>
+              <path d="M192,174 L192,139" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#arr-sky)" />
+              <path d="M192,86 L192,51" stroke="#FB923C" stroke-width="2.5" marker-end="url(#arr-hot)" />
+              <path d="M48,46 L48,88" stroke="#FB923C" stroke-width="2.5" marker-end="url(#arr-hot)" />
+              <path d="M48,148 L48,170" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#arr-sky)" />
+              <path d="M236,110 L220,110" stroke="#818CF8" stroke-width="2.5" marker-end="url(#arr-ind)" />
+              <text x="120" y="106" text-anchor="middle" fill="#F8FAFC" font-size="14" font-weight="800" font-family="JetBrains Mono">R-134a</text>
+              <text x="120" y="124" text-anchor="middle" fill="#94A3B8" font-size="11" font-family="JetBrains Mono">0D ↔ 2D CFD</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="cover-presenters">
+          <div class="presenter-card" style="--accent-color:#0284C7;">
+            <div class="presenter-name">Vinícius Paiva</div>
+            <div class="presenter-block">Bloco 1 · Fundamentos</div>
+          </div>
+          <div class="presenter-card" style="--accent-color:#EA580C;">
+            <div class="presenter-name">Kauan Teixeira da Hora</div>
+            <div class="presenter-block">Bloco 2 · Operação &amp; Desvios</div>
+          </div>
+          <div class="presenter-card" style="--accent-color:#4F46E5;">
+            <div class="presenter-name">Guilherme Meira</div>
+            <div class="presenter-block">Bloco 3 · Análise 0D</div>
+          </div>
+          <div class="presenter-card" style="--accent-color:#059669;">
+            <div class="presenter-name">Gabriel Marques</div>
+            <div class="presenter-block">Bloco 4 · OpenFOAM 2D</div>
+          </div>
+        </div>
+
+        <div class="cover-meta">
+          <span>16 Slides · 100% Offline</span>
+          <span>02/12/2026</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: BLOCO 1 — 2ª LEI & CLAUSIUS -->
+      <section id="slide-02">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow">Bloco 1 · Vinícius Paiva</span>
+            <h2 class="slide-title">Segunda Lei e Enunciado de Clausius</h2>
+          </div>
+          <span class="slide-badge-pill">2ª Lei</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym">
+            <div class="stack" style="justify-content:space-between;">
+              <div class="quote-box">
+                “É impossível construir um dispositivo em ciclo cujo único efeito seja transferir calor de um corpo frio para um quente.”
+              </div>
+              <div class="eq-box">
+                <span class="katex-slot lg" data-katex="\dot{W}_{\text{comp}} > 0 \implies \dot{Q}_H = \dot{Q}_L + \dot{W}_{\text{comp}}"></span>
+              </div>
+              <div class="grid-2" style="height:auto;">
+                <div class="kpi-card card-danger">
+                  <span class="kpi-label">Sem Trabalho</span>
+                  <span class="kpi-value danger">W_comp = 0</span>
+                  <span class="kpi-sub">Viola Clausius</span>
+                </div>
+                <div class="kpi-card card-ok">
+                  <span class="kpi-label">Ciclo Forçado</span>
+                  <span class="kpi-value ok">W_comp &gt; 0</span>
+                  <span class="kpi-sub">Realizável ✓</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="svg-panel">
+              <svg viewBox="0 0 520 420" aria-label="Comparação processo impossível versus realizável">
+                <defs>
+                  <marker id="s2-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#EA580C" />
+                  </marker>
+                  <marker id="s2-cold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#0284C7" />
+                  </marker>
+                  <marker id="s2-work" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#4F46E5" />
+                  </marker>
+                </defs>
+                <rect x="14" y="14" width="232" height="392" rx="12" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5" />
+                <text x="130" y="42" text-anchor="middle" fill="#B91C1C" font-size="14" font-weight="800">Processo Impossível</text>
+                <rect x="44" y="60" width="172" height="44" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.5" />
+                <text x="130" y="87" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="700">Reservatório Quente (TH)</text>
+                <circle cx="130" cy="206" r="36" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
+                <text x="130" y="211" text-anchor="middle" fill="#334155" font-size="16" font-weight="800">R</text>
+                <rect x="44" y="310" width="172" height="44" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                <text x="130" y="337" text-anchor="middle" fill="#075985" font-size="13" font-weight="700">Reservatório Frio (TL)</text>
+                <path d="M130,308 L130,247" stroke="#0284C7" stroke-width="3.5" marker-end="url(#s2-cold)" />
+                <text x="142" y="282" fill="#0369A1" font-size="12" font-weight="700" font-family="JetBrains Mono">QL = 5 kJ</text>
+                <path d="M130,168 L130,109" stroke="#EA580C" stroke-width="3.5" marker-end="url(#s2-hot)" />
+                <text x="142" y="144" fill="#C2410C" font-size="12" font-weight="700" font-family="JetBrains Mono">QH = 5 kJ</text>
+                <line x1="76" y1="154" x2="184" y2="258" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
+                <line x1="184" y1="154" x2="76" y2="258" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
+                <text x="130" y="384" text-anchor="middle" fill="#DC2626" font-size="12.5" font-weight="800" font-family="JetBrains Mono">W_comp = 0 (Viola Clausius)</text>
+
+                <rect x="274" y="14" width="232" height="392" rx="12" fill="#F0FDF4" stroke="#A7F3D0" stroke-width="1.5" />
+                <text x="390" y="42" text-anchor="middle" fill="#047857" font-size="14" font-weight="800">Ciclo Realizável ✓</text>
+                <rect x="304" y="60" width="172" height="44" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.5" />
+                <text x="390" y="87" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="700">Reservatório Quente (TH)</text>
+                <circle cx="372" cy="206" r="36" fill="#FFFFFF" stroke="#059669" stroke-width="2.5" />
+                <text x="372" y="211" text-anchor="middle" fill="#065F46" font-size="15" font-weight="800">R / BC</text>
+                <rect x="304" y="310" width="172" height="44" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                <text x="390" y="337" text-anchor="middle" fill="#075985" font-size="13" font-weight="700">Reservatório Frio (TL)</text>
+                <path d="M372,308 L372,247" stroke="#0284C7" stroke-width="3.5" marker-end="url(#s2-cold)" />
+                <text x="384" y="282" fill="#0369A1" font-size="12" font-weight="700" font-family="JetBrains Mono">Q_L</text>
+                <path d="M372,168 L372,109" stroke="#EA580C" stroke-width="4" marker-end="url(#s2-hot)" />
+                <text x="384" y="144" fill="#C2410C" font-size="12" font-weight="700" font-family="JetBrains Mono">Q_H = Q_L + W</text>
+                <path d="M474,206 L413,206" stroke="#4F46E5" stroke-width="3.5" marker-end="url(#s2-work)" />
+                <text x="456" y="194" text-anchor="middle" fill="#4338CA" font-size="11.5" font-weight="800" font-family="JetBrains Mono">W_comp &gt; 0</text>
+                <text x="390" y="384" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800" font-family="JetBrains Mono">1ª &amp; 2ª Leis Satisfeitas</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Cap. 6.</span>
+          <span>Bloco 1 · Fundamentos</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 3: BLOCO 1 — REFRIGERADOR VS BOMBA DE CALOR -->
+      <section id="slide-03">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow">Bloco 1 · Vinícius Paiva</span>
+            <h2 class="slide-title">Refrigerador vs. Bomba de Calor</h2>
+          </div>
+          <span class="chip mono">1 TR = 3,517 kW ≈ 12 000 Btu/h</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="svg-panel">
+              <svg viewBox="0 0 540 430" aria-label="Fronteiras distintas para Refrigerador e Bomba de Calor">
+                <defs>
+                  <marker id="s3-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#EA580C" />
+                  </marker>
+                  <marker id="s3-cold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#0284C7" />
+                  </marker>
+                  <marker id="s3-work" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#4F46E5" />
+                  </marker>
+                </defs>
+                <rect x="14" y="16" width="246" height="398" rx="12" fill="#F0F9FF" stroke="#BAE6FD" stroke-width="1.5" />
+                <text x="137" y="42" text-anchor="middle" fill="#0369A1" font-size="14.5" font-weight="800">Refrigerador (Modo R)</text>
+                <rect x="44" y="60" width="186" height="44" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="137" y="87" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="700">Meio Externo (TH)</text>
+                <circle cx="137" cy="198" r="34" fill="#FFFFFF" stroke="#0284C7" stroke-width="2.5" />
+                <text x="137" y="203" text-anchor="middle" fill="#0F172A" font-size="13.5" font-weight="800">Ciclo</text>
+                <rect x="34" y="282" width="206" height="84" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="6 4" />
+                <text x="137" y="314" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="800">Espaço Refrigerado (TL)</text>
+                <text x="137" y="338" text-anchor="middle" fill="#0284C7" font-size="12" font-weight="700" font-family="JetBrains Mono">ALVO: Q_L extraído</text>
+                <path d="M137,280 L137,236" stroke="#0284C7" stroke-width="3.5" marker-end="url(#s3-cold)" />
+                <path d="M137,162 L137,108" stroke="#EA580C" stroke-width="3" marker-end="url(#s3-hot)" />
+                <path d="M236,198 L176,198" stroke="#4F46E5" stroke-width="3" marker-end="url(#s3-work)" />
+                <text x="208" y="187" text-anchor="middle" fill="#4338CA" font-size="11.5" font-weight="800" font-family="JetBrains Mono">W_comp</text>
+                <text x="137" y="396" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="800" font-family="JetBrains Mono">COP_R = Q_L / W_comp</text>
+
+                <rect x="280" y="16" width="246" height="398" rx="12" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.5" />
+                <text x="403" y="42" text-anchor="middle" fill="#C2410C" font-size="14.5" font-weight="800">Bomba de Calor (Modo BC)</text>
+                <rect x="300" y="54" width="206" height="72" rx="10" fill="#FFEDD5" stroke="#EA580C" stroke-width="2.5" stroke-dasharray="6 4" />
+                <text x="403" y="82" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="800">Espaço Aquecido (TH)</text>
+                <text x="403" y="105" text-anchor="middle" fill="#EA580C" font-size="12" font-weight="700" font-family="JetBrains Mono">ALVO: Q_H entregue</text>
+                <circle cx="403" cy="218" r="34" fill="#FFFFFF" stroke="#EA580C" stroke-width="2.5" />
+                <text x="403" y="223" text-anchor="middle" fill="#0F172A" font-size="13.5" font-weight="800">Ciclo</text>
+                <rect x="310" y="310" width="186" height="46" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
+                <text x="403" y="338" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="700">Fonte Fria Externa (TL)</text>
+                <path d="M403,308 L403,256" stroke="#0284C7" stroke-width="3" marker-end="url(#s3-cold)" />
+                <path d="M403,182 L403,130" stroke="#EA580C" stroke-width="3.5" marker-end="url(#s3-hot)" />
+                <path d="M502,218 L442,218" stroke="#4F46E5" stroke-width="3" marker-end="url(#s3-work)" />
+                <text x="474" y="207" text-anchor="middle" fill="#4338CA" font-size="11.5" font-weight="800" font-family="JetBrains Mono">W_comp</text>
+                <text x="403" y="396" text-anchor="middle" fill="#C2410C" font-size="13" font-weight="800" font-family="JetBrains Mono">COP_BC = Q_H / W_comp</text>
+              </svg>
+            </div>
+
+            <div class="stack" style="justify-content:space-between;">
+              <div class="card card-cold">
+                <div class="card-title">Fronteira de Interesse</div>
+                <div class="eq-box">
+                  <span class="katex-slot" data-katex="\text{COP}_R = \frac{\dot{Q}_L}{\dot{W}_{\text{comp}}}, \qquad \text{COP}_{BC} = \frac{\dot{Q}_H}{\dot{W}_{\text{comp}}}"></span>
+                </div>
+              </div>
+
+              <div class="card card-ok">
+                <div class="card-title">Identidade da 1ª Lei</div>
+                <div class="eq-box">
+                  <span class="katex-slot lg" data-katex="\text{COP}_{BC} = \text{COP}_R + 1"></span>
+                </div>
+                <div class="chip-row">
+                  <span class="chip ok">COP_BC &gt; 1</span>
+                  <span class="chip">Limite resistivo: COP_BC = 1</span>
+                </div>
+              </div>
+
+              <div class="card card-work">
+                <div class="card-title">Tonelada de Refrigeração</div>
+                <div class="chip-row">
+                  <span class="chip work">1 TR = 3,517 kW</span>
+                  <span class="chip">211 kJ/min</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Cap. 6 e 11; Van Wylen et al. (4ª ed.), Cap. 1.</span>
+          <span>Bloco 1 · Fronteiras</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 4: BLOCO 1 — CICLO DE CARNOT REVERSO -->
+      <section id="slide-04">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow">Bloco 1 · Vinícius Paiva</span>
+            <h2 class="slide-title">Ciclo de Carnot Reverso e Inviabilidade Prática</h2>
+          </div>
+          <span class="slide-badge-pill">T em Kelvin (K)</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="svg-panel">
+              <svg viewBox="0 0 520 400" aria-label="Diagrama T-s do Ciclo de Carnot Reverso">
+                <line x1="58" y1="340" x2="480" y2="340" stroke="#334155" stroke-width="2" />
+                <line x1="58" y1="340" x2="58" y2="30" stroke="#334155" stroke-width="2" />
+                <text x="486" y="344" fill="#334155" font-size="14" font-weight="700" font-style="italic">s</text>
+                <text x="44" y="28" fill="#334155" font-size="14" font-weight="700" font-style="italic">T</text>
+                <path d="M 88,324 C 110,210 175,95 256,82 C 337,95 400,210 432,324" fill="rgba(226,232,240,0.45)" stroke="#64748B" stroke-width="2.5" />
+                <circle cx="256" cy="82" r="4" fill="#64748B" />
+                <text x="256" y="68" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700">Ponto Crítico</text>
+
+                <line x1="168" y1="268" x2="368" y2="268" stroke="#0284C7" stroke-width="3.5" />
+                <line x1="368" y1="268" x2="368" y2="144" stroke="#DC2626" stroke-width="3.5" />
+                <line x1="368" y1="144" x2="168" y2="144" stroke="#EA580C" stroke-width="3.5" />
+                <line x1="168" y1="144" x2="168" y2="268" stroke="#DC2626" stroke-width="3.5" stroke-dasharray="6 4" />
+
+                <line x1="58" y1="144" x2="168" y2="144" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="48" y="148" text-anchor="end" fill="#EA580C" font-size="12" font-weight="800">TH</text>
+                <line x1="58" y1="268" x2="168" y2="268" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="4 3" />
+                <text x="48" y="272" text-anchor="end" fill="#0284C7" font-size="12" font-weight="800">TL</text>
+
+                <polygon points="274,268 262,262 262,274" fill="#0284C7" />
+                <polygon points="368,200 362,212 374,212" fill="#DC2626" />
+                <polygon points="262,144 274,138 274,150" fill="#EA580C" />
+                <polygon points="168,212 162,200 174,200" fill="#DC2626" />
+
+                <circle cx="168" cy="268" r="6" fill="#0284C7" stroke="#FFFFFF" stroke-width="2" />
+                <text x="155" y="286" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="800" font-family="JetBrains Mono">1</text>
+                <circle cx="368" cy="268" r="6" fill="#0284C7" stroke="#FFFFFF" stroke-width="2" />
+                <text x="382" y="284" fill="#0F172A" font-size="12.5" font-weight="800" font-family="JetBrains Mono">2</text>
+                <circle cx="368" cy="144" r="6" fill="#EA580C" stroke="#FFFFFF" stroke-width="2" />
+                <text x="382" y="142" fill="#0F172A" font-size="12.5" font-weight="800" font-family="JetBrains Mono">3</text>
+                <circle cx="168" cy="144" r="6" fill="#EA580C" stroke="#FFFFFF" stroke-width="2" />
+                <text x="155" y="142" text-anchor="end" fill="#0F172A" font-size="12.5" font-weight="800" font-family="JetBrains Mono">4</text>
+
+                <rect x="292" y="182" width="176" height="44" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" />
+                <text x="380" y="201" text-anchor="middle" fill="#B91C1C" font-size="11.5" font-weight="800">2→3 Compressão Úmida</text>
+                <text x="380" y="217" text-anchor="middle" fill="#991B1B" font-size="10.5" font-weight="600">Mistura bifásica</text>
+
+                <rect x="66" y="182" width="166" height="44" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5" />
+                <text x="149" y="201" text-anchor="middle" fill="#B91C1C" font-size="11.5" font-weight="800">4→1 Turbina Bifásica</text>
+                <text x="149" y="217" text-anchor="middle" fill="#991B1B" font-size="10.5" font-weight="600">Erosão &amp; alto custo</text>
+
+                <text x="268" y="294" text-anchor="middle" fill="#0369A1" font-size="11.5" font-weight="700">1→2 Evaporação (Q̇L)</text>
+                <text x="268" y="130" text-anchor="middle" fill="#C2410C" font-size="11.5" font-weight="700">3→4 Condensação (Q̇H)</text>
+                <text x="260" y="378" text-anchor="middle" fill="#64748B" font-size="10.5" font-family="JetBrains Mono">Fig. 11-2: 1→2 evaporador (Slide 5+: 1 = sucção)</text>
+              </svg>
+            </div>
+
+            <div class="stack" style="justify-content:space-between;">
+              <div class="card card-work">
+                <div class="card-title">Limite Teórico (T em K)</div>
+                <div class="eq-box">
+                  <span class="katex-slot" data-katex="\text{COP}_{R,\text{Carnot}} = \frac{T_L}{T_H - T_L}, \quad \text{COP}_{BC,\text{Carnot}} = \frac{T_H}{T_H - T_L}"></span>
+                </div>
+              </div>
+
+              <div class="card card-danger">
+                <div class="card-title">1. Compressão Úmida (2 → 3)</div>
+                <div class="card-label">Golpe de líquido e erosão no compressor.</div>
+              </div>
+
+              <div class="card card-danger">
+                <div class="card-title">2. Turbina Bifásica (4 → 1)</div>
+                <div class="card-label">Baixo trabalho útil; desgaste e custo elevado.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Cap. 11 (Fig. 11-2).</span>
+          <span>Bloco 1 · Limite Teórico</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 5: BLOCO 1 — CICLO IDEAL DE COMPRESSÃO DE VAPOR -->
+      <section id="slide-05">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow">Bloco 1 · Vinícius Paiva</span>
+            <h2 class="slide-title">Ciclo Ideal de Compressão de Vapor</h2>
+          </div>
+          <div class="eq-box" style="padding:4px 12px;min-height:auto;">
+            <span class="katex-slot sm" data-katex="\text{COP}_R = \frac{h_1 - h_4}{h_2 - h_1}, \quad \text{COP}_{BC} = \frac{h_2 - h_3}{h_2 - h_1}"></span>
+          </div>
+        </div>
+
+        <div class="slide-body">
+          <div class="chip-row" style="justify-content:space-between;">
+            <span class="chip work">1→2 Comp. (s₂=s₁, x₁=1)</span>
+            <span class="chip hot">2→3 Cond. (P=cte, x₃=0)</span>
+            <span class="chip">3→4 Válvula (h₄=h₃)</span>
+            <span class="chip cold">4→1 Evap. (q_L=h₁−h₄)</span>
+          </div>
+
+          <div class="grid-2">
+            <div class="svg-panel">
+              <svg id="svg-ts-ideal" viewBox="0 0 500 340" aria-label="Diagrama T-s do Ciclo Ideal de Compressão de Vapor"></svg>
+              <div class="svg-caption">Diagrama T–s (R-134a) · Perda de estrangulamento 4'→4</div>
+            </div>
+
+            <div class="svg-panel">
+              <svg id="svg-ph-ideal" viewBox="0 0 500 340" aria-label="Diagrama P-h do Ciclo Ideal de Compressão de Vapor"></svg>
+              <div class="svg-caption">Diagrama P–h (R-134a) · Segmentos Δh = qL, wcomp, qH</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Cap. 11 (Figs. 11-3 e 11-5) e Apêndice 1 (R-134a).</span>
+          <span>Bloco 1 → Bloco 2</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 6: BLOCO 2 — APLICAÇÕES PRÁTICAS -->
+      <section id="slide-06">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow hot">Bloco 2 · Kauan Teixeira da Hora</span>
+            <h2 class="slide-title">Aplicações Práticas (Modo Refrigeração)</h2>
+          </div>
+          <span class="slide-badge-pill">Alvo: Q̇L a TL</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-cold" style="justify-content:space-between;">
+              <div class="card-title">1. Geladeira Doméstica</div>
+              <svg viewBox="0 0 280 180" style="width:100%;height:185px;" aria-label="Esquema geladeira doméstica">
+                <rect x="55" y="12" width="110" height="156" rx="10" fill="#F8FAFC" stroke="#0284C7" stroke-width="2.5" />
+                <rect x="65" y="22" width="90" height="44" rx="5" fill="#BAE6FD" />
+                <text x="110" y="48" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="800" font-family="JetBrains Mono">-18 °C</text>
+                <rect x="65" y="74" width="90" height="82" rx="5" fill="#E0F2FE" />
+                <text x="110" y="118" text-anchor="middle" fill="#0284C7" font-size="13" font-weight="800" font-family="JetBrains Mono">+3 °C</text>
+                <path d="M168,36 L205,36 L205,134" fill="none" stroke="#EA580C" stroke-width="3" />
+                <path d="M180,55 L220,55 M180,75 L220,75 M180,95 L220,95" stroke="#EA580C" stroke-width="2" />
+                <circle cx="205" cy="148" r="14" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2" />
+                <text x="205" y="152" text-anchor="middle" fill="#4338CA" font-size="10" font-weight="800">Comp</text>
+                <text x="234" y="78" fill="#C2410C" font-size="11" font-weight="700" font-family="JetBrains Mono">Q_H ~25°C</text>
+              </svg>
+              <div class="chip-row">
+                <span class="chip cold">-18 a 3 °C</span>
+                <span class="chip">Tubo capilar</span>
+              </div>
+            </div>
+
+            <div class="card card-work" style="justify-content:space-between;">
+              <div class="card-title">2. Câmara Fria Industrial</div>
+              <svg viewBox="0 0 280 180" style="width:100%;height:185px;" aria-label="Esquema câmara fria industrial">
+                <rect x="20" y="22" width="130" height="136" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="4" />
+                <text x="85" y="64" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="800">Câmara Fria</text>
+                <text x="85" y="86" text-anchor="middle" fill="#0284C7" font-size="13" font-weight="800" font-family="JetBrains Mono">-25 °C | 120 kPa</text>
+                <rect x="34" y="106" width="102" height="36" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="85" y="128" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="700">Evap. Forçado</text>
+                <polygon points="175,38 195,50 175,62" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2" />
+                <text x="185" y="28" text-anchor="middle" fill="#4F46E5" font-size="10.5" font-weight="800">VET</text>
+                <rect x="210" y="34" width="54" height="44" rx="6" fill="#FFEDD5" stroke="#EA580C" stroke-width="2" />
+                <text x="237" y="60" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="800" font-family="JetBrains Mono">800 kPa</text>
+                <circle cx="237" cy="132" r="18" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2" />
+                <text x="237" y="136" text-anchor="middle" fill="#4338CA" font-size="10" font-weight="800">60°C</text>
+                <path d="M152,132 L218,132 M237,114 L237,79 M210,50 L195,50 M174,50 L152,50" fill="none" stroke="#475569" stroke-width="2" />
+              </svg>
+              <div class="chip-row">
+                <span class="chip cold">-25 a -10 °C</span>
+                <span class="chip work">VET · Forçado</span>
+              </div>
+            </div>
+
+            <div class="card card-hot" style="justify-content:space-between;">
+              <div class="card-title">3. Ar-Condicionado (Verão)</div>
+              <svg viewBox="0 0 280 180" style="width:100%;height:185px;" aria-label="Esquema ar condicionado split no verão">
+                <rect x="18" y="34" width="110" height="58" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" />
+                <text x="73" y="58" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="800">Split Interno</text>
+                <text x="73" y="76" text-anchor="middle" fill="#0284C7" font-size="12" font-weight="800" font-family="JetBrains Mono">22 a 24 °C</text>
+                <line x1="142" y1="18" x2="142" y2="162" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 4" />
+                <rect x="158" y="34" width="106" height="90" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="2" />
+                <circle cx="211" cy="74" r="22" fill="#FFFFFF" stroke="#EA580C" stroke-width="2" />
+                <text x="211" y="78" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="800">Cond.</text>
+                <text x="211" y="114" text-anchor="middle" fill="#9A3412" font-size="11.5" font-weight="800" font-family="JetBrains Mono">TH: 30–40 °C</text>
+                <path d="M128,54 L158,54 M158,82 L128,82" stroke="#475569" stroke-width="2.5" />
+                <text x="73" y="128" text-anchor="middle" fill="#0284C7" font-size="12" font-weight="800" font-family="JetBrains Mono">↑ Q_L da sala</text>
+                <text x="211" y="150" text-anchor="middle" fill="#EA580C" font-size="12" font-weight="800" font-family="JetBrains Mono">Q_H ao ar →</text>
+              </svg>
+              <div class="chip-row">
+                <span class="chip cold">TL: 22–24 °C</span>
+                <span class="chip hot">TH: 30–40 °C</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Cap. 6 e 11 (Figs. 6-19 e 11-4).</span>
+          <span>Bloco 2 · Aplicações</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 7: BLOCO 2 — WIDGET 1: VÁLVULA REVERSORA DE 4 VIAS (CycleToggle) -->
+      <section id="slide-07">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow hot">Bloco 2 · Kauan Teixeira da Hora</span>
+            <h2 class="slide-title">Bomba de Calor &amp; Válvula Reversora de 4 Vias</h2>
+          </div>
+          <span class="slide-badge-pill">Widget 1 · CycleToggle</span>
+        </div>
+
+        <div class="slide-body">
+          <div id="widget-cycle-toggle" style="height:100%;display:flex;flex-direction:column;gap:10px;min-height:0;"></div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Cap. 11 (Fig. 11-11).</span>
+          <span>Bloco 2 · Reversibilidade</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 8: BLOCO 2 — WIDGET 2: DESEMPENHO EM CLIMA FRIO (CopCalculator) -->
+      <section id="slide-08">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow hot">Bloco 2 · Kauan Teixeira da Hora</span>
+            <h2 class="slide-title">Desempenho em Clima Frio &amp; Calculadora COP</h2>
+          </div>
+          <span class="slide-badge-pill">Widget 2 · CopCalculator</span>
+        </div>
+
+        <div class="slide-body">
+          <div id="widget-cop-calculator" style="height:100%;display:flex;flex-direction:column;gap:10px;min-height:0;"></div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles (7ª ed.), Cap. 6 e 11; ASHRAE Handbook — Fundamentals (R-134a).</span>
+          <span>Bloco 2 · Clima Frio</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 9: BLOCO 2 — OS 5 DESVIOS DO CICLO REAL VS IDEAL -->
+      <section id="slide-09">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow hot">Bloco 2 · Kauan Teixeira da Hora</span>
+            <h2 class="slide-title">Os 5 Desvios: Ciclo Real vs. Ideal</h2>
+          </div>
+          <span class="slide-badge-pill">2–4% COP / °C</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym">
+            <div class="svg-panel">
+              <svg viewBox="0 0 540 400" aria-label="Sobreposição T-s Ciclo Ideal versus Ciclo Real">
+                <line x1="56" y1="348" x2="500" y2="348" stroke="#334155" stroke-width="2" />
+                <line x1="56" y1="348" x2="56" y2="28" stroke="#334155" stroke-width="2" />
+                <text x="506" y="352" fill="#334155" font-size="14" font-weight="700" font-style="italic">s</text>
+                <text x="42" y="26" fill="#334155" font-size="14" font-weight="700" font-style="italic">T</text>
+                <path d="M 90,334 C 122,205 186,88 268,74 C 350,88 410,205 442,334" fill="rgba(241,245,249,0.75)" stroke="#94A3B8" stroke-width="2" />
+                <line x1="56" y1="158" x2="490" y2="158" stroke="#EA580C" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="488" y="152" text-anchor="end" fill="#EA580C" font-size="11" font-weight="800">TH · ΔT_cond</text>
+                <line x1="56" y1="262" x2="490" y2="262" stroke="#0284C7" stroke-width="1.5" stroke-dasharray="5 4" />
+                <text x="488" y="256" text-anchor="end" fill="#0284C7" font-size="11" font-weight="800">TL · ΔT_evap</text>
+                <polyline points="392,262 392,126 358,158 176,158 186,262 392,262" fill="none" stroke="#64748B" stroke-width="2" stroke-dasharray="6 4" />
+                <path d="M 176,294 L 402,286 L 424,254" fill="none" stroke="#0284C7" stroke-width="3.5" />
+                <path d="M 424,254 L 456,92" fill="none" stroke="#4F46E5" stroke-width="3.5" />
+                <path d="M 456,92 L 386,128 L 154,128 L 146,144" fill="none" stroke="#EA580C" stroke-width="3.5" />
+                <path d="M 146,144 L 176,294" fill="none" stroke="#475569" stroke-width="3" />
+                <circle cx="424" cy="254" r="5.5" fill="#0284C7" stroke="#FFF" stroke-width="1.5" />
+                <text x="434" y="266" fill="#0F172A" font-size="12" font-weight="800" font-family="JetBrains Mono">1 (ΔTsup)</text>
+                <circle cx="456" cy="92" r="5.5" fill="#4F46E5" stroke="#FFF" stroke-width="1.5" />
+                <text x="458" y="82" fill="#4338CA" font-size="12" font-weight="800" font-family="JetBrains Mono">2 (s₂&gt;s₁)</text>
+                <circle cx="146" cy="144" r="5.5" fill="#EA580C" stroke="#FFF" stroke-width="1.5" />
+                <text x="136" y="142" text-anchor="end" fill="#C2410C" font-size="12" font-weight="800" font-family="JetBrains Mono">3 (ΔTsub)</text>
+                <circle cx="176" cy="294" r="5.5" fill="#0284C7" stroke="#FFF" stroke-width="1.5" />
+                <text x="164" y="308" text-anchor="end" fill="#0369A1" font-size="12" font-weight="800" font-family="JetBrains Mono">4 (x₄ menor)</text>
+                <line x1="76" y1="42" x2="106" y2="42" stroke="#64748B" stroke-width="2" stroke-dasharray="5 3" />
+                <text x="112" y="46" fill="#475569" font-size="11.5" font-weight="700">Ciclo Ideal</text>
+                <line x1="196" y1="42" x2="226" y2="42" stroke="#4F46E5" stroke-width="3" />
+                <text x="232" y="46" fill="#0F172A" font-size="11.5" font-weight="700">Ciclo Real</text>
+              </svg>
+            </div>
+
+            <div class="stack" style="gap:8px;justify-content:space-between;">
+              <div class="card card-work" style="padding:10px 14px;">
+                <div class="card-title">1. η_C (70–95%)</div>
+                <div class="card-label">Atrito (s₂ &gt; s₁) eleva Ẇ_comp</div>
+              </div>
+              <div class="card card-cold" style="padding:10px 14px;">
+                <div class="card-title">2. ΔT_sup (5–10 °C)</div>
+                <div class="card-label">Evita golpe de líquido; ↑ T₂</div>
+              </div>
+              <div class="card card-ok" style="padding:10px 14px;">
+                <div class="card-title">3. ΔT_sub (&gt; 0 °C)</div>
+                <div class="card-label">Evita flash gas; reduz x₄</div>
+              </div>
+              <div class="card card-hot" style="padding:10px 14px;">
+                <div class="card-title">4. ΔT Finito (Trocadores)</div>
+                <div class="card-label">2–4% COP por °C</div>
+              </div>
+              <div class="card card-danger" style="padding:10px 14px;">
+                <div class="card-title">5. Quedas de Pressão (ΔP)</div>
+                <div class="card-label">Eleva razão P₂/P₁</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles (7ª ed.), Cap. 11 (Fig. 11-7); Van Wylen et al. (4ª ed.), Cap. 9 (Fig. 9.34).</span>
+          <span>Bloco 2 → Bloco 3</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 10: BLOCO 3 — EXEMPLO 11-2 & TABELA DE ESTADOS -->
+      <section id="slide-10">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow work">Bloco 3 · Guilherme Meira</span>
+            <h2 class="slide-title">Exemplo 11-2 (R-134a): Estados 1 a 4</h2>
+          </div>
+          <span class="chip work mono">m_dot = 0,05 kg/s</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="chip-row" style="justify-content:space-between;">
+            <span class="chip cold">ΔT_sup = <strong data-cycle0d="delta_t_sup">8,77 °C</strong></span>
+            <span class="chip hot">ΔT_sub = <strong data-cycle0d="delta_t_sub">1,64 °C</strong></span>
+            <span class="chip">ΔP_cond: 0,80 → 0,72 MPa</span>
+            <span class="chip work">x₄ = <strong data-cycle0d="x4_pct">27,8%</strong></span>
+          </div>
+
+          <div class="grid-2-wide-right">
+            <div class="svg-panel">
+              <svg viewBox="0 0 360 320" aria-label="Esquema do Exemplo 11-2 com pressões e temperaturas">
+                <defs>
+                  <marker id="s10-arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#334155" />
+                  </marker>
+                </defs>
+                <rect x="75" y="18" width="210" height="44" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="2" />
+                <text x="180" y="38" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="800">Condensador</text>
+                <text x="180" y="54" text-anchor="middle" fill="#C2410C" font-size="11" font-family="JetBrains Mono">Q_H = 9,94 kW</text>
+                <rect x="75" y="256" width="210" height="44" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" />
+                <text x="180" y="276" text-anchor="middle" fill="#075985" font-size="13" font-weight="800">Evaporador</text>
+                <text x="180" y="292" text-anchor="middle" fill="#0369A1" font-size="11" font-family="JetBrains Mono">Q_L = 7,93 kW</text>
+                <circle cx="304" cy="160" r="32" fill="#EEF2FF" stroke="#4F46E5" stroke-width="2.5" />
+                <text x="304" y="156" text-anchor="middle" fill="#4338CA" font-size="11" font-weight="800">Comp.</text>
+                <text x="304" y="172" text-anchor="middle" fill="#4F46E5" font-size="10" font-weight="700" font-family="JetBrains Mono">ηC=93,9%</text>
+                <polygon points="56,142 40,178 72,178" fill="#F1F5F9" stroke="#475569" stroke-width="2" />
+                <text x="56" y="194" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="700">h₄ = h₃</text>
+
+                <path d="M285,278 L304,278 L304,195" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#s10-arr)" />
+                <path d="M304,125 L304,40 L289,40" fill="none" stroke="#EA580C" stroke-width="2.5" marker-end="url(#s10-arr)" />
+                <path d="M75,40 L56,40 L56,138" fill="none" stroke="#EA580C" stroke-width="2.5" marker-end="url(#s10-arr)" />
+                <path d="M56,198 L56,278 L71,278" fill="none" stroke="#0284C7" stroke-width="2.5" marker-end="url(#s10-arr)" />
+
+                <rect x="206" y="218" width="146" height="30" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="279" y="237" text-anchor="middle" fill="#0369A1" font-size="10.5" font-weight="700" font-family="JetBrains Mono">1: 0,14 MPa | -10 °C</text>
+                <rect x="206" y="72" width="146" height="30" rx="6" fill="#FFFFFF" stroke="#4F46E5" stroke-width="1.5" />
+                <text x="279" y="91" text-anchor="middle" fill="#4338CA" font-size="10.5" font-weight="700" font-family="JetBrains Mono">2: 0,80 MPa | 50 °C</text>
+                <rect x="8" y="72" width="146" height="30" rx="6" fill="#FFFFFF" stroke="#EA580C" stroke-width="1.5" />
+                <text x="81" y="91" text-anchor="middle" fill="#C2410C" font-size="10.5" font-weight="700" font-family="JetBrains Mono">3: 0,72 MPa | 26 °C</text>
+                <rect x="8" y="218" width="146" height="30" rx="6" fill="#FFFFFF" stroke="#0284C7" stroke-width="1.5" />
+                <text x="81" y="237" text-anchor="middle" fill="#0369A1" font-size="10" font-weight="700" font-family="JetBrains Mono">4: 0,15 MPa | -17,2 °C</text>
+              </svg>
+            </div>
+
+            <div class="stack" style="justify-content:center;">
+              <table class="compact-table">
+                <thead>
+                  <tr>
+                    <th>Est.</th>
+                    <th>P [MPa]</th>
+                    <th>T [°C]</th>
+                    <th>h [kJ/kg]</th>
+                    <th>s [kJ/kg·K]</th>
+                    <th>Regime</th>
+                  </tr>
+                </thead>
+                <tbody id="ex112-states-tbody">
+                  <tr><td><strong>1</strong></td><td>0,14</td><td>-10,00</td><td>246,36</td><td>0,9724</td><td>Superaq.</td></tr>
+                  <tr><td><strong>2s</strong></td><td>0,80</td><td>47,58</td><td>284,21</td><td>0,9724</td><td>Isentróp.</td></tr>
+                  <tr><td><strong>2</strong></td><td>0,80</td><td>50,00</td><td>286,69</td><td>0,9802</td><td>Superaq.</td></tr>
+                  <tr><td><strong>3</strong></td><td>0,72</td><td>26,00</td><td>87,83</td><td>0,3290</td><td>Sub-resf.</td></tr>
+                  <tr class="row-highlight"><td><strong>4</strong></td><td>0,15</td><td>-17,19</td><td>87,83</td><td>0,3482</td><td>x = 27,8%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Exemplo 11-2 e Tabelas A-11, A-12 e A-13.</span>
+          <span>Bloco 3 · Estados 0D</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 11: BLOCO 3 — RESOLUÇÃO 1ª LEI & EFICIÊNCIA -->
+      <section id="slide-11">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow work">Bloco 3 · Guilherme Meira</span>
+            <h2 class="slide-title">Resolução: Balanço de Energia e Eficiência</h2>
+          </div>
+          <span class="chip ok mono">Resíduo 1ª Lei: 0,000 kW</span>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between;">
+          <div class="grid-2" style="height:auto;flex:1;">
+            <div class="card card-cold" style="justify-content:space-between;">
+              <div class="card-title">Evaporador (4 → 1)</div>
+              <div class="eq-box">
+                <span class="katex-slot sm" data-katex="\dot{Q}_L = \dot{m}(h_1 - h_4) = 0{,}05(246{,}36 - 87{,}83)"></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span class="kpi-value cold" data-cycle0d="q_l_round">7,93 kW</span>
+                <span class="kpi-sub" data-cycle0d="q_l_exact">7,9265 kW</span>
+              </div>
+            </div>
+
+            <div class="card card-work" style="justify-content:space-between;">
+              <div class="card-title">Compressor (1 → 2)</div>
+              <div class="eq-box">
+                <span class="katex-slot sm" data-katex="\dot{W}_{\text{comp}} = \dot{m}(h_2 - h_1) = 0{,}05(286{,}69 - 246{,}36)"></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span class="kpi-value work" data-cycle0d="w_comp_round">2,02 kW</span>
+                <span class="kpi-sub" data-cycle0d="w_comp_exact">2,0165 kW</span>
+              </div>
+            </div>
+
+            <div class="card card-hot" style="justify-content:space-between;">
+              <div class="card-title">Condensador (2 → 3)</div>
+              <div class="eq-box">
+                <span class="katex-slot sm" data-katex="\dot{Q}_H = \dot{m}(h_2 - h_3) = 0{,}05(286{,}69 - 87{,}83)"></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span class="kpi-value hot" data-cycle0d="q_h_round">9,94 kW</span>
+                <span class="kpi-sub" data-cycle0d="q_h_exact">9,9430 kW</span>
+              </div>
+            </div>
+
+            <div class="card card-work" style="justify-content:space-between;">
+              <div class="card-title">Eficiência Isentrópica</div>
+              <div class="eq-box">
+                <span class="katex-slot sm" data-katex="\eta_C = \frac{h_{2s} - h_1}{h_2 - h_1} = \frac{284{,}21 - 246{,}36}{286{,}69 - 246{,}36}"></span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                <span class="kpi-value work" data-cycle0d="eta_c_round">93,9%</span>
+                <span class="kpi-sub" data-cycle0d="eta_c_exact">93,85%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card-ok" style="padding:10px 16px;flex-direction:row;align-items:center;justify-content:space-between;">
+            <span class="card-title" style="color:#047857;">1ª Lei:</span>
+            <span class="katex-slot sm" data-katex="\dot{Q}_L + \dot{W}_{\text{comp}} = 7{,}9265 + 2{,}0165 = 9{,}9430\text{ kW} = \dot{Q}_H"></span>
+            <span class="chip ok">✓ Fechamento Exato</span>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles, Termodinâmica (7ª ed.), Cap. 11, Exemplo 11-2.</span>
+          <span>Bloco 3 · Resolução</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 12: BLOCO 3 — KPIs COP & PONTE 0D -> 2D -->
+      <section id="slide-12">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow work">Bloco 3 · Guilherme Meira</span>
+            <h2 class="slide-title">COPs e Ponte de Acoplamento 0D → 2D</h2>
+          </div>
+          <span class="chip cold mono" data-cycle0d="tr_badge">2,25 TR</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-wide-right">
+            <div class="stack" style="justify-content:space-between;">
+              <div class="kpi-card card-cold">
+                <span class="kpi-label">Refrigerador</span>
+                <span class="kpi-value cold" style="font-size:36px;" data-cycle0d="cop_r">3,93</span>
+                <div class="eq-box" style="margin-top:4px;padding:6px 10px;">
+                  <span class="katex-slot sm" data-katex="\text{COP}_R = \frac{7{,}9265}{2{,}0165} = 3{,}931"></span>
+                </div>
+              </div>
+
+              <div class="kpi-card card-hot">
+                <span class="kpi-label">Bomba de Calor</span>
+                <span class="kpi-value hot" style="font-size:36px;" data-cycle0d="cop_bc">4,93</span>
+                <div class="eq-box" style="margin-top:4px;padding:6px 10px;">
+                  <span class="katex-slot sm" data-katex="\text{COP}_{BC} = \text{COP}_R + 1"></span>
+                </div>
+              </div>
+
+              <div class="alert-banner ok">
+                <span>✓ COP_BC − COP_R = 1,0000</span>
+              </div>
+            </div>
+
+            <div class="card" style="justify-content:space-between;">
+              <div class="card-title">Evaporador: N = 150 Canais Paralelos</div>
+              <svg viewBox="0 0 500 245" style="width:100%;height:230px;" aria-label="Acoplamento 0D para banco de 150 canais paralelos de ar">
+                <defs>
+                  <marker id="s12-air" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#0284C7" />
+                  </marker>
+                  <marker id="s12-flux" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M0,1 L8,5 L0,9 z" fill="#EA580C" />
+                  </marker>
+                </defs>
+                <rect x="112" y="20" width="248" height="28" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                <rect x="112" y="56" width="248" height="28" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                <rect x="112" y="92" width="248" height="28" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="2.5" />
+                <text x="236" y="110" text-anchor="middle" fill="#0369A1" font-size="11.5" font-weight="800" font-family="JetBrains Mono">Canal i (H = 4 mm · L = 350 mm)</text>
+                <text x="236" y="138" text-anchor="middle" fill="#64748B" font-size="12" font-weight="700">⋮  N = 150 canais paralelos  ⋮</text>
+                <rect x="112" y="148" width="248" height="28" rx="4" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
+                <path d="M26,70 L104,70" stroke="#0284C7" stroke-width="3" marker-end="url(#s12-air)" />
+                <path d="M26,106 L104,106" stroke="#0284C7" stroke-width="3" marker-end="url(#s12-air)" />
+                <text x="58" y="42" text-anchor="middle" fill="#0369A1" font-size="11.5" font-weight="800">Ar Entrada</text>
+                <text x="58" y="57" text-anchor="middle" fill="#334155" font-size="11" font-family="JetBrains Mono">Tin = 25,0 °C</text>
+                <text x="58" y="132" text-anchor="middle" fill="#334155" font-size="11" font-family="JetBrains Mono">Uin = 1,80 m/s</text>
+                <path d="M364,70 L402,70" stroke="#0284C7" stroke-width="3" marker-end="url(#s12-air)" />
+                <path d="M364,106 L402,106" stroke="#0284C7" stroke-width="3" marker-end="url(#s12-air)" />
+                <text x="454" y="64" text-anchor="middle" fill="#047857" font-size="11.5" font-weight="800">Saída 0D</text>
+                <text x="454" y="82" text-anchor="middle" fill="#059669" font-size="12" font-weight="800" font-family="JetBrains Mono">12,88 °C</text>
+                <text x="454" y="102" text-anchor="middle" fill="#64748B" font-size="10.5" font-family="JetBrains Mono">ΔT = 12,12 K</text>
+                <path d="M170,180 L170,214" stroke="#EA580C" stroke-width="2.5" marker-end="url(#s12-flux)" />
+                <path d="M236,180 L236,214" stroke="#EA580C" stroke-width="2.5" marker-end="url(#s12-flux)" />
+                <path d="M302,180 L302,214" stroke="#EA580C" stroke-width="2.5" marker-end="url(#s12-flux)" />
+                <text x="236" y="233" text-anchor="middle" fill="#C2410C" font-size="12" font-weight="800" font-family="JetBrains Mono">Q_L = 7 926,5 W → q''wall = -301,96 W/m²</text>
+              </svg>
+              <div class="eq-box" style="padding:6px 12px;">
+                <span class="katex-slot sm" data-katex="q''_{\text{wall}} = -\frac{\dot{Q}_L}{N \cdot W \cdot L} = -301{,}96\text{ W/m}^2"></span>
+              </div>
+              <div class="chip-row" style="justify-content:space-between;">
+                <span class="chip ok">Re_Dh = 958 &lt; 1500</span>
+                <span class="chip">A = 26,25 m²</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Çengel &amp; Boles (7ª ed.), Ex. 11-2; Incropera et al., Fundamentos de Transferência de Calor.</span>
+          <span>Bloco 3 → Bloco 4</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 13: BLOCO 4 — FORMULAÇÃO OPENFOAM v2512 2D -->
+      <section id="slide-13">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow ok">Bloco 4 · Gabriel Marques</span>
+            <h2 class="slide-title">Formulação OpenFOAM v2512 (2D Laminar)</h2>
+          </div>
+          <span class="chip ok mono">buoyantSimpleFoam</span>
+        </div>
+
+        <div class="slide-body" style="justify-content:space-between;">
+          <div class="svg-panel" style="height:275px;">
+            <svg viewBox="0 0 860 220" aria-label="Domínio computacional 2D do canal do evaporador e condições de contorno">
+              <defs>
+                <marker id="s13-blue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L8,5 L0,9 z" fill="#0284C7" />
+                </marker>
+                <marker id="s13-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0,1 L8,5 L0,9 z" fill="#EA580C" />
+                </marker>
+              </defs>
+              <rect x="160" y="54" width="540" height="100" fill="#F8FAFC" stroke="#0F172A" stroke-width="2" />
+              <line x1="160" y1="62" x2="700" y2="62" stroke="#CBD5E1" stroke-width="1" />
+              <line x1="160" y1="74" x2="700" y2="74" stroke="#CBD5E1" stroke-width="1" />
+              <line x1="160" y1="92" x2="700" y2="92" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="160" y1="116" x2="700" y2="116" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="160" y1="134" x2="700" y2="134" stroke="#CBD5E1" stroke-width="1" />
+              <line x1="160" y1="146" x2="700" y2="146" stroke="#CBD5E1" stroke-width="1" />
+              <line x1="250" y1="54" x2="250" y2="154" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="340" y1="54" x2="340" y2="154" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="430" y1="54" x2="430" y2="154" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="520" y1="54" x2="520" y2="154" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="610" y1="54" x2="610" y2="154" stroke="#E2E8F0" stroke-width="1" />
+              <line x1="160" y1="54" x2="700" y2="54" stroke="#475569" stroke-width="3.5" />
+              <text x="430" y="38" text-anchor="middle" fill="#334155" font-size="13" font-weight="800" font-family="JetBrains Mono">topWall: noSlip · adiabática (∂T/∂y = 0)</text>
+              <line x1="160" y1="154" x2="700" y2="154" stroke="#0284C7" stroke-width="4" />
+              <path d="M240,156 L240,180 M340,156 L340,180 M440,156 L440,180 M540,156 L540,180 M620,156 L620,180" stroke="#EA580C" stroke-width="2" marker-end="url(#s13-hot)" />
+              <text x="430" y="204" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="800" font-family="JetBrains Mono">bottomWall: q''wall = -301,96 W/m² (Ex. 11-2) · noSlip</text>
+              <path d="M96,80 L150,80 M96,104 L150,104 M96,128 L150,128" stroke="#0284C7" stroke-width="2.5" marker-end="url(#s13-blue)" />
+              <text x="76" y="88" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="800">inlet</text>
+              <text x="76" y="108" text-anchor="middle" fill="#0F172A" font-size="12" font-family="JetBrains Mono">U = 1,80 m/s</text>
+              <text x="76" y="126" text-anchor="middle" fill="#0F172A" font-size="12" font-family="JetBrains Mono">Tin = 25,0 °C</text>
+              <path d="M708,80 L762,80 M708,104 L762,104 M708,128 L762,128" stroke="#059669" stroke-width="2.5" marker-end="url(#s13-blue)" />
+              <text x="784" y="88" text-anchor="middle" fill="#047857" font-size="13" font-weight="800">outlet</text>
+              <text x="784" y="108" text-anchor="middle" fill="#0F172A" font-size="12" font-family="JetBrains Mono">p_rgh = 101 325 Pa</text>
+              <text x="784" y="126" text-anchor="middle" fill="#0F172A" font-size="12" font-family="JetBrains Mono">inletOutlet</text>
+              <text x="430" y="108" text-anchor="middle" fill="#0F172A" font-size="13.5" font-weight="800" font-family="JetBrains Mono">L = 350 mm × H = 4 mm (refino parede 4×)</text>
+            </svg>
+          </div>
+
+          <div class="grid-4">
+            <div class="card card-ok">
+              <div class="card-title">Solver</div>
+              <span class="chip ok">SIMPLE · laminar · g=0</span>
+            </div>
+            <div class="card card-cold">
+              <div class="card-title">Termofísica</div>
+              <span class="chip cold">heRhoThermo · Pr=0,713</span>
+            </div>
+            <div class="card card-work">
+              <div class="card-title">Malhas</div>
+              <span class="chip work">140×30 vs 280×60</span>
+            </div>
+            <div class="card card-hot">
+              <div class="card-title">Controles</div>
+              <span class="chip hot">wallHeatFlux · res&lt;10⁻⁶</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: OpenCFD, OpenFOAM User Guide (v2512); White, Mecânica dos Fluidos (6ª ed.).</span>
+          <span>Bloco 4 · Formulação 2D</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 14: BLOCO 4 — CAMPOS 2D & CAMADA-LIMITE TÉRMICA -->
+      <section id="slide-14">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow ok">Bloco 4 · Gabriel Marques</span>
+            <h2 class="slide-title">Campos 2D e Risco de Geada</h2>
+          </div>
+          <span class="chip danger mono" data-cfd="t_wall_min_pill">T_parede,min = -4,43 °C &lt; 0 °C</span>
+        </div>
+
+        <div class="slide-body">
+          <div id="media-viewer" class="media-stage">
+            <div class="media-main-frame">
+              <img id="media-active-img" src="./media/field_T.png" alt="Campo 2D de Temperatura T(x,y) OpenFOAM" />
+            </div>
+            <div class="media-thumbs">
+              <button type="button" class="media-thumb-btn active" data-media-src="./media/field_T.png" data-media-alt="Campo 2D de Temperatura T(x,y)">
+                <img src="./media/field_T.png" alt="Miniatura T(x,y)" />
+                <span>1. Temperatura T(x,y)</span>
+              </button>
+              <button type="button" class="media-thumb-btn" data-media-src="./media/field_U.png" data-media-alt="Campo 2D de Velocidade |U(x,y)|">
+                <img src="./media/field_U.png" alt="Miniatura |U(x,y)|" />
+                <span>2. Velocidade |U(x,y)|</span>
+              </button>
+              <button type="button" class="media-thumb-btn" data-media-src="./media/thermal_boundary_layer.png" data-media-alt="Camada-limite térmica e perfil na saída">
+                <img src="./media/thermal_boundary_layer.png" alt="Miniatura Camada-Limite" />
+                <span>3. Camada-Limite</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: Simulação OpenFOAM v2512 (malha 280×60) e Incropera et al., Fundamentos de Transferência de Calor.</span>
+          <span>Bloco 4 · Campos 2D</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 15: BLOCO 4 — WIDGET 3: ValidationCharts + TABELA CRUZADA -->
+      <section id="slide-15">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow ok">Bloco 4 · Gabriel Marques</span>
+            <h2 class="slide-title">Independência de Malha &amp; Validação 0D vs. 2D</h2>
+          </div>
+          <span class="chip ok mono" data-cfd="eps_q_pill">ε_Q = 0,030% &lt; 1,0% ✓</span>
+        </div>
+
+        <div class="slide-body">
+          <div id="widget-validation-charts" style="height:100%;display:flex;flex-direction:column;gap:10px;min-height:0;"></div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Fonte: OpenFOAM v2512 (280×60 vs. 140×30) acoplado ao Ex. 11-2 (Çengel &amp; Boles, 7ª ed.).</span>
+          <span>Bloco 4 · Widget ValidationCharts</span>
+        </footer>
+      </section>
+
+      <!-- SLIDE 16: CONCLUSÕES INTEGRADAS + QR CODE -->
+      <section id="slide-16">
+        <div class="slide-header">
+          <div class="slide-header-main">
+            <span class="slide-eyebrow ok">Síntese Integrada · Equipe</span>
+            <h2 class="slide-title">Conclusões &amp; Acesso Online</h2>
+          </div>
+          <span class="chip ok mono">0D ↔ 2D Validado ✓</span>
+        </div>
+
+        <div class="slide-body">
+          <div class="grid-2-asym">
+            <div class="stack" style="justify-content:center;gap:14px;">
+              <div class="card card-cold" style="padding:14px 16px;">
+                <div class="card-title">1 · Vinícius Paiva (Fundamentos)</div>
+                <div class="chip-row"><span class="chip cold">COP_BC = COP_R + 1</span><span class="chip">Sem compressão úmida</span></div>
+              </div>
+              <div class="card card-hot" style="padding:14px 16px;">
+                <div class="card-title">2 · Kauan Teixeira da Hora (Real)</div>
+                <div class="chip-row"><span class="chip hot">Válvula 4 vias</span><span class="chip">Clima frio exige degelo</span></div>
+              </div>
+              <div class="card card-work" style="padding:14px 16px;">
+                <div class="card-title">3 · Guilherme Meira (Ex. 11-2)</div>
+                <div class="chip-row"><span class="chip work">Q_L = 7,93 kW</span><span class="chip work">COP_R = 3,93</span><span class="chip hot">COP_BC = 4,93</span></div>
+              </div>
+              <div class="card card-ok" style="padding:14px 16px;">
+                <div class="card-title">4 · Gabriel Marques (OpenFOAM 2D)</div>
+                <div class="chip-row"><span class="chip ok">ε_Q = 0,030%</span><span class="chip ok">ΔT = +0,004 K</span><span class="chip danger">Tw = -4,43 °C</span></div>
+              </div>
+            </div>
+
+            <div class="qr-card">
+              <div class="card-title" style="justify-content:center;">Apresentação Web</div>
+              <div id="slide16-qr" class="qr-svg-wrap" aria-label="QR Code para apresentação online"></div>
+              <div id="slide16-qr-url" class="qr-url"></div>
+              <div class="chip ok">Offline + GitHub Pages</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footnote">
+          <span>Referências: Çengel &amp; Boles (7ª ed.) · Van Wylen et al. (4ª ed.) · Incropera et al. · ASHRAE Handbook · OpenFOAM v2512 · White (6ª ed.).</span>
+          <span>02/12/2026</span>
+        </footer>
+      </section>
+
+    </div>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
