@@ -78,25 +78,25 @@ export function initValidationCharts(container, cfdData, residualsData) {
           </thead>
           <tbody>
             <tr>
-              <td><strong>Q_evap</strong></td>
+              <td><strong>Q̇<sub>evap</sub></strong></td>
               <td>${fmtPt(cv.Q_0D_W ?? 7926.5, 2)} W</td>
               <td>${fmtPt(cv.Q_ent_CFD_W ?? 7924.13, 2)} W</td>
               <td style="color:var(--color-ok);font-weight:800;">${fmtPt(cv.eps_Q_pct ?? 0.0299, 3)}%</td>
             </tr>
             <tr>
-              <td><strong>Q_parede</strong></td>
+              <td><strong>Q̇<sub>parede</sub></strong></td>
               <td>${fmtPt(cv.Q_0D_W ?? 7926.5, 2)} W</td>
               <td>${fmtPt(cv.Q_wall_CFD_W ?? 7926.5, 2)} W</td>
               <td style="color:var(--color-ok);font-weight:800;">&lt; 0,001%</td>
             </tr>
             <tr>
-              <td><strong>T_out (bulk)</strong></td>
+              <td><strong>T<sub>out</sub> (bulk)</strong></td>
               <td>${fmtPt((cv.T_out_0D_K ?? 286.0311) - 273.15, 3)} °C</td>
               <td>${fmtPt((cv.T_out_CFD_K ?? 286.0347) - 273.15, 3)} °C</td>
               <td style="color:var(--color-ok);font-weight:800;">+${fmtPt(cv.DeltaT_out_K ?? 0.0036, 3)} K</td>
             </tr>
             <tr class="row-highlight">
-              <td><strong>T_parede,min</strong></td>
+              <td><strong>T<sub>parede,min</sub></strong></td>
               <td>Invisível (0D)</td>
               <td style="color:var(--color-danger);font-weight:800;">${fmtPt(cv.T_wall_min_C ?? -4.4335, 2)} °C</td>
               <td style="color:var(--color-cold);font-weight:800;">Geada!</td>
@@ -112,13 +112,13 @@ export function initValidationCharts(container, cfdData, residualsData) {
 
         <div class="grid-2" style="height:auto;gap:8px;">
           <div class="kpi-card card-ok" style="padding:8px 12px;">
-            <span class="kpi-label">Erro Térmico ε_Q</span>
+            <span class="kpi-label">Erro Térmico <span class="no-upper">ε<sub>Q</sub></span></span>
             <span class="kpi-value ok" style="font-size:22px;">${fmtPt(cv.eps_Q_pct ?? 0.0299, 3)}%</span>
             <span class="kpi-sub">Meta: &lt; 1,0% ✓</span>
           </div>
           <div class="kpi-card card-cold" style="padding:8px 12px;">
             <span class="kpi-label">2ª Lei Local</span>
-            <span class="kpi-value cold" style="font-size:19px;">T_ar &gt; T_w &gt; T_4</span>
+            <span class="kpi-value cold" style="font-size:19px;">T<sub>ar</sub> &gt; T<sub>w</sub> &gt; T<sub>4</sub></span>
             <span class="kpi-sub">12,9 &gt; -4,4 &gt; -17,2 °C</span>
           </div>
         </div>
@@ -226,7 +226,7 @@ export function initValidationCharts(container, cfdData, residualsData) {
       chartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: ['T_out,bulk', 'Q_ent', 'ΔP canal', 'T_parede,min'],
+          labels: ['T saída (bulk)', 'Q̇ entálpico', 'ΔP canal', 'T parede,min'],
           datasets: [
             {
               label: 'Diferença Relativa (%)',

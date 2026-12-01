@@ -124,8 +124,8 @@ export function renderIdealCycleDiagrams(cycleData) {
     <circle cx="${x4p.toFixed(1)}" cy="${y4p.toFixed(1)}" r="4" fill="#94A3B8" />
     <text x="${(x4p - 12).toFixed(1)}" y="${(y4p - 6).toFixed(1)}" fill="#64748B" font-size="11" font-weight="700" font-family="JetBrains Mono">4'</text>
 
-    <text x="${((x4 + x1) / 2).toFixed(1)}" y="${(y1 - 8).toFixed(1)}" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="800" font-family="JetBrains Mono">qL</text>
-    <text x="${((x3 + x2g) / 2).toFixed(1)}" y="${(y3 - 8).toFixed(1)}" text-anchor="middle" fill="#C2410C" font-size="11" font-weight="800" font-family="JetBrains Mono">qH</text>
+    <text x="${((x4 + x1) / 2).toFixed(1)}" y="${(y1 - 8).toFixed(1)}" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="800" font-family="JetBrains Mono">q<tspan dy="3" font-size="8.5">L</tspan><tspan dy="-3"></tspan></text>
+    <text x="${((x3 + x2g) / 2).toFixed(1)}" y="${(y3 - 8).toFixed(1)}" text-anchor="middle" fill="#C2410C" font-size="11" font-weight="800" font-family="JetBrains Mono">q<tspan dy="3" font-size="8.5">H</tspan><tspan dy="-3"></tspan></text>
     <text x="${((x4p + x4) / 2).toFixed(1)}" y="${(H - pad.b - 10).toFixed(1)}" text-anchor="middle" fill="#B91C1C" font-size="9.5" font-weight="700">Perda</text>
   `;
 
@@ -185,9 +185,9 @@ export function renderIdealCycleDiagrams(cycleData) {
     <text x="${(hx4 - 12).toFixed(1)}" y="${(py4 + 14).toFixed(1)}" fill="#0369A1" font-size="12" font-weight="800" font-family="JetBrains Mono">4</text>
 
     <!-- Segment Spans -->
-    <text x="${((hx4 + hx1) / 2).toFixed(1)}" y="${(py4 - 8).toFixed(1)}" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="800" font-family="JetBrains Mono">qL = h₁−h₄</text>
-    <text x="${((hx3 + hx2) / 2).toFixed(1)}" y="${(py3 - 8).toFixed(1)}" text-anchor="middle" fill="#C2410C" font-size="11" font-weight="800" font-family="JetBrains Mono">qH = h₂−h₃</text>
-    <text x="${((hx1 + hx2) / 2).toFixed(1)}" y="${(H - pad.b - 8).toFixed(1)}" text-anchor="middle" fill="#4338CA" font-size="10.5" font-weight="800" font-family="JetBrains Mono">wcomp</text>
+    <text x="${((hx4 + hx1) / 2).toFixed(1)}" y="${(py4 - 8).toFixed(1)}" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="800" font-family="JetBrains Mono">q<tspan dy="3" font-size="8.5">L</tspan><tspan dy="-3"> = h₁−h₄</tspan></text>
+    <text x="${((hx3 + hx2) / 2).toFixed(1)}" y="${(py3 - 8).toFixed(1)}" text-anchor="middle" fill="#C2410C" font-size="11" font-weight="800" font-family="JetBrains Mono">q<tspan dy="3" font-size="8.5">H</tspan><tspan dy="-3"> = h₂−h₃</tspan></text>
+    <text x="${((hx1 + hx2) / 2).toFixed(1)}" y="${(H - pad.b - 8).toFixed(1)}" text-anchor="middle" fill="#4338CA" font-size="10.5" font-weight="800" font-family="JetBrains Mono">w<tspan dy="3" font-size="8.5">comp</tspan><tspan dy="-3"></tspan></text>
   `;
 }
 
@@ -247,14 +247,14 @@ export function hydrateSlideMetrics(cycleData, cfdData) {
   });
 
   const cfdBindings = {
-    t_wall_min_pill: `T_parede,min = ${fmtPt(cv.T_wall_min_C ?? -4.4335, 2)} °C < 0 °C`,
-    eps_q_pill: `ε_Q = ${fmtPt(cv.eps_Q_pct ?? 0.0299, 3)}% < 1,0% ✓`,
+    t_wall_min_pill: `T<sub>parede,min</sub> = ${fmtPt(cv.T_wall_min_C ?? -4.4335, 2)} °C < 0 °C`,
+    eps_q_pill: `ε<sub>Q</sub> = ${fmtPt(cv.eps_Q_pct ?? 0.0299, 3)}% < 1,0% ✓`,
   };
 
   document.querySelectorAll('[data-cfd]').forEach((el) => {
     const key = el.getAttribute('data-cfd');
     if (key in cfdBindings) {
-      el.textContent = cfdBindings[key];
+      el.innerHTML = cfdBindings[key]; // app-generated strings with <sub> markup
     }
   });
 }
@@ -264,11 +264,19 @@ export function hydrateSlideMetrics(cycleData, cfdData) {
  */
 export function initMediaViewer() {
   const activeImg = document.getElementById('media-active-img');
+  const video = document.getElementById('media-active-video');
   const buttons = document.querySelectorAll('#media-viewer .media-thumb-btn');
   if (!activeImg || !buttons.length) return;
 
   buttons.forEach((btn) => {
     btn.addEventListener('click', () => {
+      const isVideo = btn.getAttribute('data-media-kind') === 'video';
+      activeImg.hidden = isVideo;
+      if (video) {
+        video.hidden = !isVideo;
+        if (isVideo) video.play().catch(() => {}); // autoplay may be blocked; controls remain
+        else video.pause();
+      }
       const src = btn.getAttribute('data-media-src');
       const alt = btn.getAttribute('data-media-alt');
       if (src) activeImg.src = src;

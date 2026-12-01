@@ -262,6 +262,10 @@ class TestTier1FeatureCoverage:
             "media/field_T.png",
             "media/field_U.png",
             "media/thermal_boundary_layer.png",
+            "media/evaporator_3d.mp4",
+            "media/evaporator_3d_poster.png",
+            "media/machine_3d.mp4",
+            "media/machine_3d_poster.png",
         ):
             assert (dist_dir / rel_path).is_file(), f"Missing bundled asset in dist/: {rel_path}"
 
@@ -681,6 +685,10 @@ class TestTier4PipelineAndCodeHygiene:
             "./media/field_T.png",
             "./media/field_U.png",
             "./media/thermal_boundary_layer.png",
+            "./media/evaporator_3d.mp4",
+            "./media/evaporator_3d_poster.png",
+            "./media/machine_3d.mp4",
+            "./media/machine_3d_poster.png",
             *asset_refs,
         ]
         for rel in endpoints:

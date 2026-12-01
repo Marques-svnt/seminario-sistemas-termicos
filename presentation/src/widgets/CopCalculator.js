@@ -120,7 +120,7 @@ export function initCopCalculator(container, cycleData) {
 
           <div class="slider-row">
             <div class="slider-header">
-              <span style="color:var(--color-cold);">Fonte Fria T_L</span>
+              <span style="color:var(--color-cold);">Fonte Fria T<sub>L</sub></span>
               <span id="calc-tl-val" class="mono" style="color:var(--color-cold);"></span>
             </div>
             <input id="calc-tl-slider" type="range" class="thermal-slider" min="-25" max="15" step="0.5" value="${tL}" aria-label="Temperatura da fonte fria TL" />
@@ -128,7 +128,7 @@ export function initCopCalculator(container, cycleData) {
 
           <div class="slider-row">
             <div class="slider-header">
-              <span style="color:var(--color-hot);">Espaço Quente T_H</span>
+              <span style="color:var(--color-hot);">Espaço Quente T<sub>H</sub></span>
               <span id="calc-th-val" class="mono" style="color:var(--color-hot);"></span>
             </div>
             <input id="calc-th-slider" type="range" class="thermal-slider hot" min="25" max="55" step="0.5" value="${tH}" aria-label="Temperatura do reservatório quente TH" />
@@ -137,19 +137,19 @@ export function initCopCalculator(container, cycleData) {
 
         <div class="grid-2" style="height:auto;gap:10px;">
           <div class="kpi-card card-cold" style="padding:10px 12px;">
-            <span class="kpi-label">COP_R (R-134a Est.)</span>
+            <span class="kpi-label">COP<sub>R</sub> (R-134a Est.)</span>
             <span id="calc-copr-real" class="kpi-value cold" style="font-size:25px;"></span>
             <span id="calc-copr-carnot" class="kpi-sub"></span>
           </div>
           <div class="kpi-card card-hot" style="padding:10px 12px;">
-            <span class="kpi-label">COP_BC (R-134a Est.)</span>
+            <span class="kpi-label">COP<sub>BC</sub> (R-134a Est.)</span>
             <span id="calc-copbc-real" class="kpi-value hot" style="font-size:25px;"></span>
             <span id="calc-copbc-carnot" class="kpi-sub"></span>
           </div>
           <div class="kpi-card card-work" style="padding:10px 12px;">
-            <span class="kpi-label">Densidade Sucção ρ₁</span>
+            <span class="kpi-label">Densidade Sucção <span class="no-upper">ρ₁</span></span>
             <span id="calc-rho1" class="kpi-value work" style="font-size:22px;"></span>
-            <span class="kpi-sub">Queda em P₁ reduz vazão m</span>
+            <span class="kpi-sub">Queda em P₁ reduz vazão ṁ</span>
           </div>
           <div class="kpi-card" style="padding:10px 12px;">
             <span class="kpi-label">Vazão Mássica Rel.</span>
@@ -163,7 +163,7 @@ export function initCopCalculator(container, cycleData) {
 
       <div class="chart-box" style="display:flex;flex-direction:column;">
         <div style="font-size:12.5px;font-weight:800;color:var(--text-primary);margin-bottom:4px;display:flex;justify-content:space-between;">
-          <span>Curva Dinâmica: COP vs. T_L (R-134a &amp; Carnot)</span>
+          <span>Curva Dinâmica: COP vs. T<sub>L</sub> (R-134a &amp; Carnot)</span>
           <span class="mono" style="color:var(--text-muted);font-size:11px;">Ponto ativo destacado</span>
         </div>
         <div style="position:relative;flex:1;min-height:0;">
@@ -187,7 +187,7 @@ export function initCopCalculator(container, cycleData) {
     data: {
       datasets: [
         {
-          label: 'COP_BC Carnot',
+          label: 'COP BC Carnot',
           data: [],
           borderColor: '#94A3B8',
           borderDash: [5, 4],
@@ -196,7 +196,7 @@ export function initCopCalculator(container, cycleData) {
           tension: 0.25,
         },
         {
-          label: 'COP_BC R-134a (Real)',
+          label: 'COP BC R-134a (Real)',
           data: [],
           borderColor: '#EA580C',
           backgroundColor: 'rgba(234, 88, 12, 0.10)',
@@ -206,7 +206,7 @@ export function initCopCalculator(container, cycleData) {
           tension: 0.25,
         },
         {
-          label: 'COP_R R-134a (Real)',
+          label: 'COP R R-134a (Real)',
           data: [],
           borderColor: '#0284C7',
           borderWidth: 2.5,
@@ -214,7 +214,7 @@ export function initCopCalculator(container, cycleData) {
           tension: 0.25,
         },
         {
-          label: 'Ponto Ativo (COP_BC)',
+          label: 'Ponto Ativo (COP BC)',
           data: [],
           borderColor: '#0F172A',
           backgroundColor: '#EA580C',
@@ -275,15 +275,15 @@ export function initCopCalculator(container, cycleData) {
     container.querySelector('#calc-copbc-carnot').textContent = `Carnot: ${fmtPt(op.copBCCarnot, 2)}`;
     container.querySelector('#calc-rho1').textContent = `${fmtPt(op.rho1, 2)} kg/m³`;
     container.querySelector('#calc-mdot').textContent = `${fmtPt(op.mDotRatioPct, 0)}%`;
-    container.querySelector('#calc-tevap').textContent = `T_evap ≈ ${fmtPt(op.tEvap_C, 1)} °C`;
+    container.querySelector('#calc-tevap').innerHTML = `T<sub>evap</sub> ≈ ${fmtPt(op.tEvap_C, 1)} °C`;
 
     const alertEl = container.querySelector('#calc-frost-alert');
     if (op.frostRisk) {
       alertEl.className = 'alert-banner';
-      alertEl.textContent = `❄️ Geada provável (T_evap = ${fmtPt(op.tEvap_C, 1)} °C < 0 °C): requer degelo ou resistência auxiliar`;
+      alertEl.innerHTML = `❄️ Geada provável (T<sub>evap</sub> = ${fmtPt(op.tEvap_C, 1)} °C < 0 °C): requer degelo ou resistência auxiliar`;
     } else {
       alertEl.className = 'alert-banner ok';
-      alertEl.textContent = `✓ Sem formação de geada (T_evap = ${fmtPt(op.tEvap_C, 1)} °C ≥ 0 °C)`;
+      alertEl.innerHTML = `✓ Sem formação de geada (T<sub>evap</sub> = ${fmtPt(op.tEvap_C, 1)} °C ≥ 0 °C)`;
     }
 
     chart.data.datasets[0].data = tlDomain.map((x) => ({
