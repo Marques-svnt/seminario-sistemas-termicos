@@ -68,7 +68,16 @@
               <div class="quote-box">
                 “É impossível construir um dispositivo em ciclo cujo único efeito seja transferir calor de um corpo frio para um quente.”
               </div>
-              <div class="eq-box">
+              <div class="eq-box eq-labeled">
+                <span class="eq-tag cold">1ª Lei · balanço de energia no ciclo</span>
+                <span class="katex-slot sm" data-katex="\Delta\dot{E}_{\text{ciclo}} = \dot{E}_{\text{ent}} - \dot{E}_{\text{sai}} = 0 \implies \dot{Q}_L + \dot{W}_{\text{comp}} - \dot{Q}_H = 0 \implies \dot{W}_{\text{comp}} = \dot{Q}_H - \dot{Q}_L > 0"></span>
+              </div>
+              <div class="eq-box eq-labeled">
+                <span class="eq-tag hot">2ª Lei · geração de entropia</span>
+                <span class="katex-slot" data-katex="\dot{S}_{\text{ger}} = \dfrac{\dot{Q}_H}{T_H} - \dfrac{\dot{Q}_L}{T_L} \ge 0 \implies \dfrac{\dot{Q}_H}{\dot{Q}_L} \ge \dfrac{T_H}{T_L} > 1 \implies \dot{Q}_H > \dot{Q}_L"></span>
+              </div>
+              <div class="eq-box eq-labeled eq-conclusion">
+                <span class="eq-tag work">Conclusão (Clausius)</span>
                 <span class="katex-slot lg" data-katex="\dot{W}_{\text{comp}} > 0 \implies \dot{Q}_H = \dot{Q}_L + \dot{W}_{\text{comp}}"></span>
               </div>
               <div class="grid-2" style="height:auto;">
@@ -86,49 +95,52 @@
             </div>
 
             <div class="svg-panel">
-              <svg viewBox="0 0 520 420" aria-label="Comparação processo impossível versus realizável">
+              <svg viewBox="0 0 520 560" class="crisp-svg" aria-label="Comparação processo impossível versus realizável">
                 <defs>
-                  <marker id="s2-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id="s2-hot" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
                     <path d="M0,1 L8,5 L0,9 z" fill="#EA580C" />
                   </marker>
-                  <marker id="s2-cold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id="s2-cold" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
                     <path d="M0,1 L8,5 L0,9 z" fill="#0284C7" />
                   </marker>
-                  <marker id="s2-work" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id="s2-work" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto">
                     <path d="M0,1 L8,5 L0,9 z" fill="#4F46E5" />
                   </marker>
                 </defs>
-                <rect x="14" y="14" width="232" height="392" rx="12" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5" />
-                <text x="130" y="42" text-anchor="middle" fill="#B91C1C" font-size="14" font-weight="800">Processo Impossível</text>
-                <rect x="44" y="60" width="172" height="44" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.5" />
-                <text x="130" y="87" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="700">Reservatório Quente (T<tspan dy="3" font-size="9.5">H</tspan><tspan dy="-3">)</tspan></text>
-                <circle cx="130" cy="206" r="36" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
-                <text x="130" y="211" text-anchor="middle" fill="#334155" font-size="16" font-weight="800">R</text>
-                <rect x="44" y="310" width="172" height="44" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
-                <text x="130" y="337" text-anchor="middle" fill="#075985" font-size="13" font-weight="700">Reservatório Frio (T<tspan dy="3" font-size="9.5">L</tspan><tspan dy="-3">)</tspan></text>
-                <path d="M130,308 L130,247" stroke="#0284C7" stroke-width="3.5" marker-end="url(#s2-cold)" />
-                <text x="142" y="282" fill="#0369A1" font-size="12" font-weight="700" font-family="JetBrains Mono">Q<tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> = 5 kJ</tspan></text>
-                <path d="M130,168 L130,109" stroke="#EA580C" stroke-width="3.5" marker-end="url(#s2-hot)" />
-                <text x="142" y="144" fill="#C2410C" font-size="12" font-weight="700" font-family="JetBrains Mono">Q<tspan dy="3" font-size="9">H</tspan><tspan dy="-3"> = 5 kJ</tspan></text>
-                <line x1="76" y1="154" x2="184" y2="258" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
-                <line x1="184" y1="154" x2="76" y2="258" stroke="#DC2626" stroke-width="4" stroke-linecap="round" />
-                <text x="130" y="384" text-anchor="middle" fill="#DC2626" font-size="12.5" font-weight="800" font-family="JetBrains Mono">W<tspan dy="3" font-size="9">comp</tspan><tspan dy="-3"> = 0 (Viola Clausius)</tspan></text>
 
-                <rect x="274" y="14" width="232" height="392" rx="12" fill="#F0FDF4" stroke="#A7F3D0" stroke-width="1.5" />
-                <text x="390" y="42" text-anchor="middle" fill="#047857" font-size="14" font-weight="800">Ciclo Realizável ✓</text>
-                <rect x="304" y="60" width="172" height="44" rx="8" fill="#FFEDD5" stroke="#EA580C" stroke-width="1.5" />
-                <text x="390" y="87" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="700">Reservatório Quente (T<tspan dy="3" font-size="9.5">H</tspan><tspan dy="-3">)</tspan></text>
-                <circle cx="372" cy="206" r="36" fill="#FFFFFF" stroke="#059669" stroke-width="2.5" />
-                <text x="372" y="211" text-anchor="middle" fill="#065F46" font-size="15" font-weight="800">R / BC</text>
-                <rect x="304" y="310" width="172" height="44" rx="8" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5" />
-                <text x="390" y="337" text-anchor="middle" fill="#075985" font-size="13" font-weight="700">Reservatório Frio (T<tspan dy="3" font-size="9.5">L</tspan><tspan dy="-3">)</tspan></text>
-                <path d="M372,308 L372,247" stroke="#0284C7" stroke-width="3.5" marker-end="url(#s2-cold)" />
-                <text x="384" y="282" fill="#0369A1" font-size="12" font-weight="700" font-family="JetBrains Mono">Q<tspan dy="3" font-size="9">L</tspan></text>
-                <path d="M372,168 L372,109" stroke="#EA580C" stroke-width="4" marker-end="url(#s2-hot)" />
-                <text x="384" y="144" fill="#C2410C" font-size="12" font-weight="700" font-family="JetBrains Mono">Q<tspan dy="3" font-size="9">H</tspan><tspan dy="-3"> = Q</tspan><tspan dy="3" font-size="9">L</tspan><tspan dy="-3"> + W</tspan></text>
-                <path d="M474,206 L413,206" stroke="#4F46E5" stroke-width="3.5" marker-end="url(#s2-work)" />
-                <text x="456" y="194" text-anchor="middle" fill="#4338CA" font-size="11.5" font-weight="800" font-family="JetBrains Mono">W<tspan dy="3" font-size="8.5">comp</tspan><tspan dy="-3"> &gt; 0</tspan></text>
-                <text x="390" y="384" text-anchor="middle" fill="#047857" font-size="12.5" font-weight="800" font-family="JetBrains Mono">1ª &amp; 2ª Leis Satisfeitas</text>
+                <!-- Left: impossible process -->
+                <rect x="8" y="8" width="244" height="544" rx="16" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.5" />
+                <text x="130" y="42" text-anchor="middle" fill="#B91C1C" font-size="18" font-weight="800">Processo Impossível</text>
+                <rect x="30" y="64" width="200" height="56" rx="10" fill="#FFEDD5" stroke="#EA580C" stroke-width="2" />
+                <text x="130" y="98" text-anchor="middle" fill="#9A3412" font-size="16" font-weight="700">Reservatório Quente (T<tspan dy="4" font-size="11">H</tspan><tspan dy="-4">)</tspan></text>
+                <path d="M130,236 L130,128" stroke="#EA580C" stroke-width="4" marker-end="url(#s2-hot)" />
+                <text x="142" y="186" fill="#C2410C" font-size="16" font-weight="800">Q̇<tspan dy="4" font-size="11">H</tspan><tspan dy="-4"> = 5 kW</tspan></text>
+                <circle cx="130" cy="280" r="42" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2.5" />
+                <text x="130" y="287" text-anchor="middle" fill="#334155" font-size="20" font-weight="800">R</text>
+                <path d="M130,432 L130,330" stroke="#0284C7" stroke-width="4" marker-end="url(#s2-cold)" />
+                <text x="142" y="384" fill="#0369A1" font-size="16" font-weight="800">Q̇<tspan dy="4" font-size="11">L</tspan><tspan dy="-4"> = 5 kW</tspan></text>
+                <line x1="66" y1="216" x2="194" y2="344" stroke="#DC2626" stroke-width="6" stroke-linecap="round" />
+                <line x1="194" y1="216" x2="66" y2="344" stroke="#DC2626" stroke-width="6" stroke-linecap="round" />
+                <rect x="30" y="440" width="200" height="56" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" />
+                <text x="130" y="474" text-anchor="middle" fill="#075985" font-size="16" font-weight="700">Reservatório Frio (T<tspan dy="4" font-size="11">L</tspan><tspan dy="-4">)</tspan></text>
+                <text x="130" y="530" text-anchor="middle" fill="#DC2626" font-size="15" font-weight="800">Ẇ<tspan dy="4" font-size="10.5">comp</tspan><tspan dy="-4"> = 0 → viola Clausius</tspan></text>
+
+                <!-- Right: realizable cycle -->
+                <rect x="268" y="8" width="244" height="544" rx="16" fill="#F0FDF4" stroke="#86EFAC" stroke-width="1.5" />
+                <text x="390" y="42" text-anchor="middle" fill="#047857" font-size="18" font-weight="800">Ciclo Realizável ✓</text>
+                <rect x="290" y="64" width="200" height="56" rx="10" fill="#FFEDD5" stroke="#EA580C" stroke-width="2" />
+                <text x="390" y="98" text-anchor="middle" fill="#9A3412" font-size="16" font-weight="700">Reservatório Quente (T<tspan dy="4" font-size="11">H</tspan><tspan dy="-4">)</tspan></text>
+                <path d="M372,236 L372,128" stroke="#EA580C" stroke-width="5" marker-end="url(#s2-hot)" />
+                <text x="384" y="180" fill="#C2410C" font-size="15" font-weight="800">Q̇<tspan dy="4" font-size="10.5">H</tspan><tspan dy="-4"> = Q̇</tspan><tspan dy="4" font-size="10.5">L</tspan><tspan dy="-4"> + Ẇ</tspan></text>
+                <circle cx="372" cy="280" r="42" fill="#FFFFFF" stroke="#059669" stroke-width="3" />
+                <text x="372" y="286" text-anchor="middle" fill="#065F46" font-size="17" font-weight="800">R / BC</text>
+                <path d="M498,280 L420,280" stroke="#4F46E5" stroke-width="4" marker-end="url(#s2-work)" />
+                <text x="462" y="264" text-anchor="middle" fill="#4338CA" font-size="15" font-weight="800">Ẇ<tspan dy="4" font-size="10.5">comp</tspan><tspan dy="-4"> &gt; 0</tspan></text>
+                <path d="M372,432 L372,330" stroke="#0284C7" stroke-width="4" marker-end="url(#s2-cold)" />
+                <text x="384" y="384" fill="#0369A1" font-size="16" font-weight="800">Q̇<tspan dy="4" font-size="11">L</tspan></text>
+                <rect x="290" y="440" width="200" height="56" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="2" />
+                <text x="390" y="474" text-anchor="middle" fill="#075985" font-size="16" font-weight="700">Reservatório Frio (T<tspan dy="4" font-size="11">L</tspan><tspan dy="-4">)</tspan></text>
+                <text x="390" y="530" text-anchor="middle" fill="#047857" font-size="15" font-weight="800">1ª e 2ª Leis satisfeitas</text>
               </svg>
             </div>
           </div>

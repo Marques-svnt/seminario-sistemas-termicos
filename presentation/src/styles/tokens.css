@@ -409,6 +409,42 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.eq-labeled {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 8px 14px 10px;
+}
+
+.eq-labeled .katex-slot {
+  text-align: center;
+}
+
+.eq-conclusion {
+  border-color: var(--color-work);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.08);
+}
+
+.eq-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.eq-tag.cold { color: var(--color-cold); }
+.eq-tag.hot { color: var(--color-hot); }
+.eq-tag.work { color: var(--color-work); }
+
+/* Diagram text: vector-precise glyphs and the deck's sans font */
+.crisp-svg {
+  text-rendering: geometricPrecision;
+  shape-rendering: geometricPrecision;
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+}
+
 .katex-slot {
   font-size: 18px;
   color: var(--text-primary);
